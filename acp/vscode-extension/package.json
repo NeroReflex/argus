@@ -1,0 +1,147 @@
+{
+  "name": "acp-local-llm",
+  "displayName": "ACP Local LLM",
+  "description": "Connects VS Code to the local acp-local-llm agent server (llama.cpp with benchmarked best settings): configure the model, start/stop the server, chat with a tool-using agent.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "acpLocalLlm.start",
+        "title": "ACP Local LLM: Start Agent Server",
+        "category": "ACP Local LLM"
+      },
+      {
+        "command": "acpLocalLlm.stop",
+        "title": "ACP Local LLM: Stop Agent Server",
+        "category": "ACP Local LLM"
+      },
+      {
+        "command": "acpLocalLlm.restartLlm",
+        "title": "ACP Local LLM: Restart LLM Server",
+        "category": "ACP Local LLM"
+      },
+      {
+        "command": "acpLocalLlm.configure",
+        "title": "ACP Local LLM: Choose Model / Settings",
+        "category": "ACP Local LLM"
+      },
+      {
+        "command": "acpLocalLlm.openConfig",
+        "title": "ACP Local LLM: Open config.json",
+        "category": "ACP Local LLM"
+      },
+      {
+        "command": "acpLocalLlm.chat",
+        "title": "ACP Local LLM: Open Chat Panel",
+        "category": "ACP Local LLM"
+      },
+      {
+        "command": "acpLocalLlm.status",
+        "title": "ACP Local LLM: Show Status",
+        "category": "ACP Local LLM"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "acpLocalLlm.chat"
+        }
+      ]
+    },
+    "chatParticipants": [
+      {
+        "id": "acpLocalLlm",
+        "name": "acp-local-llm",
+        "fullName": "ACP Local LLM",
+        "description": "Local llama.cpp agent (Bonsai 2.5 PTQ1_0 + MTP) via the argus ACP server",
+        "isSticky": true,
+        "sampleRequest": "fix the failing test in this workspace"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "ACP Local LLM",
+        "description": "Local Bonsai 2.5 PTQ1_0 + MTP (llama.cpp via argus)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "acp-local-llm",
+          "title": "ACP Local LLM",
+          "icon": "media/icon.svg",
+          "when": "acpLocalLlm.doesNotSupportSecondarySidebar"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "acp-local-llm-secondary",
+          "title": "ACP Local LLM",
+          "icon": "media/icon.svg",
+          "when": "!acpLocalLlm.doesNotSupportSecondarySidebar"
+        }
+      ]
+    },
+    "views": {
+      "acp-local-llm": [
+        {
+          "type": "webview",
+          "id": "acpLocalLlm.sidebar",
+          "name": "Agent",
+          "icon": "media/icon.svg",
+          "when": "acpLocalLlm.doesNotSupportSecondarySidebar"
+        }
+      ],
+      "acp-local-llm-secondary": [
+        {
+          "type": "webview",
+          "id": "acpLocalLlm.chatViewSecondary",
+          "name": "ACP Local LLM",
+          "icon": "media/icon.svg",
+          "when": "!acpLocalLlm.doesNotSupportSecondarySidebar"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ACP Local LLM",
+      "properties": {
+        "acpLocalLlm.serverDir": {
+          "type": "string",
+          "default": "",
+          "description": "ACP server directory. Defaults to the parent of the extension folder (i.e. /mmc/denis/bench/acp); launches ../argus/target/release/argus from there."
+        },
+        "acpLocalLlm.configPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the argus config.json. Defaults to <serverDir>/../argus/config.json when it exists."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./tsconfig.json",
+    "watch": "tsc -watch -p ./tsconfig.json"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "^2.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.146.0",
+    "typescript": "^5.6.0"
+  }
+}

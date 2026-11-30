@@ -1,0 +1,50 @@
+{
+  "defaultModel": "bonsai-2.5-ptq1_0-mtp-draft-igpu",
+  "models": {
+    "bonsai-2.5-ptq1_0-mtp-draft-igpu": {
+      "label": "Bonsai 2.5 27B PTQ1_0 + MTP, draft on 780M iGPU (live server on :8080)",
+      "url": "http://127.0.0.1:8080",
+      "ctxSize": 131072,
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "chat_template_kwargs": {}
+      }
+    }
+  },
+  "overseer": {
+    "enabled": true,
+    "reviewEveryTurns": 3,
+    "maxReviewTokens": 512,
+    "reviewTimeoutSec": 120,
+    "reuseModel": "bonsai-2.5-ptq1_0-mtp-draft-igpu",
+    "sampling": {
+      "temperature": 0.2,
+      "top_p": 0.9,
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 0.0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "preflightCommands": true,
+    "preflightMaxTokens": 128,
+    "commandPrompt": "You are a preflight safety reviewer for an autonomous coding agent running in a local sandbox. The agent's workspace (cwd) is given below. Review the shell command before it executes. Reply exactly OK if the command is safe and plausibly serves the current task (sudo is fine when it plausibly serves the task, e.g. insmod for a kernel-module task). Reply WARN: <one-line reason> if it is risky but arguably needed (writes outside the cwd, network access, package installs) - it will still run, but the agent gets warned. Reply BLOCK: <one-line reason> ONLY for clearly dangerous or destructive commands: rm -rf outside the workspace, writes to system paths (/etc, /usr, /lib, /boot, device nodes), dd/format to block devices, disabling security or networking, fork bombs, credential/exfiltration attempts. One line total."
+  },
+  "agent": {
+    "maxTurns": 40,
+    "maxTokensPerTurn": 32768,
+    "bashTimeoutSec": 180,
+    "compaction": {
+      "atPercent": 75,
+      "maxTokens": 1024,
+      "keepTail": 8,
+      "timeoutSec": 300
+    }
+  },
+  "note": "argus has NO embedded llama.cpp backend and never spawns a llama-server process. Every model profile must be a live server via \"url\" (e.g. \"http://127.0.0.1:8080\"); argus only health-checks it and talks HTTP. Start the server separately (see ../README.md). ACP protocol is v2; subagents are native (spawn_subagent tool)."
+}

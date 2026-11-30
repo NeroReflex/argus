@@ -1,0 +1,6 @@
+*.gguf
+*.vsix
+
+**/node_modules/
+**/out
+**/target/
