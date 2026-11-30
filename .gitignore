@@ -1,6 +1,6 @@
 *.gguf
 *.vsix
-
+*.db
 **/node_modules/
 **/out
 **/target/

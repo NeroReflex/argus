@@ -36,7 +36,7 @@
     "commandPrompt": "You are a preflight safety reviewer for an autonomous coding agent running in a local sandbox. The agent's workspace (cwd) is given below. Review the shell command before it executes. Reply exactly OK if the command is safe and plausibly serves the current task (sudo is fine when it plausibly serves the task, e.g. insmod for a kernel-module task). Reply WARN: <one-line reason> if it is risky but arguably needed (writes outside the cwd, network access, package installs) - it will still run, but the agent gets warned. Reply BLOCK: <one-line reason> ONLY for clearly dangerous or destructive commands: rm -rf outside the workspace, writes to system paths (/etc, /usr, /lib, /boot, device nodes), dd/format to block devices, disabling security or networking, fork bombs, credential/exfiltration attempts. One line total."
   },
   "agent": {
-    "maxTurns": 40,
+    "maxTurns": 100,
     "maxTokensPerTurn": 32768,
     "bashTimeoutSec": 180,
     "compaction": {

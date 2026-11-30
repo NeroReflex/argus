@@ -584,6 +584,11 @@ pub fn run_agent(
         turns += 1;
         // keep the system message fresh (it carries the live todo list)
         messages[0] = json!({"role":"system","content":system_prompt(cwd, &todos, can_spawn)});
+        // near the turn limit, force wrap-up: long-horizon tasks must end with a
+        // visible final answer, not silently hit max_turn_requests
+        if !final_given && turns + 2 >= cfg.agent.max_turns {
+            messages.push(json!({"role":"user","content":format!("(system note: turn {turns} of max {} — the turn limit is almost reached. Do NOT start new work. Call `final_answer` NOW with a complete summary: what was built, verification evidence (build/tests run and their output), and what remains undone.)", cfg.agent.max_turns)}));
+        }
         // model-based compaction when the context window fills: the original user
         // task (messages[1]) stays its own message and is never summarized into
         // the compaction note, so it cannot be duplicated/misaligned
@@ -890,6 +895,24 @@ pub fn run_agent(
                 }
             }
         }
+    }
+    // GUARANTEED final answer: if the loop ended without the model calling
+    // final_answer (turn limit / abort / submit with empty message), synthesize a
+    // clearly-marked one from the last assistant message so the user always sees a
+    // final block instead of a bare "done: max_turn_requests".
+    if final_text.is_empty() {
+        let last_assistant = messages.iter().rev()
+            .find(|m| m["role"].as_str() == Some("assistant"))
+            .and_then(|m| m["content"].as_str())
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        final_text = if !last_assistant.is_empty() {
+            format!("⚠️ No `final_answer` was called before the run ended — showing the last message instead.\n\n{last_assistant}")
+        } else {
+            format!("⚠️ Run ended after {turns} turn(s) without a `final_answer` call. See the tool-call transcript above for what was done.")
+        };
+        (hooks.on_event)(Hook::FinalAnswer(final_text.clone()));
     }
     AgentResult {
         turns,
