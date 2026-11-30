@@ -4,3 +4,7 @@
 **/node_modules/
 **/out
 **/target/
+
+# session transcripts are personal — never commit
+argus/sessions.db
+*.db
